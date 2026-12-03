@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Self-Introduction · Mmosua</title>
+<style>
+/* =========================================================
+   0. Base
+   ========================================================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
+
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #6b7280;
+  background: linear-gradient(165deg, #eef8ff 0%, #dcefff 40%, #c9e5ff 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   1. Floating bubbles (decoration)
+   ========================================================= */
+.bubble {
+  position: fixed;
+  bottom: -140px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%,
+              rgba(255,255,255,.98), rgba(255,255,255,.32));
+  pointer-events: none;
+  z-index: 0;
+  animation-name: floatUp;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0)      translateX(0)     scale(.8);  opacity: 0; }
+  12%  { opacity: .85; }
+  50%  { transform: translateY(-55vh)  translateX(26px)  scale(1); }
+  100% { transform: translateY(-120vh) translateX(-26px) scale(1.15); opacity: 0; }
+}
+
+/* =========================================================
+   2. Start screen
+   ========================================================= */
+#startScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(165deg, #eef8ff 0%, #dcefff 45%, #c9e5ff 100%);
+  cursor: pointer;
+  transition: opacity .8s ease;
+}
+#startScreen.hidden { opacity: 0; pointer-events: none; }
+
+.start-sparkle {
+  font-size: 34px;
+  color: #a9cdea;
+  margin-bottom: 18px;
+  animation: spin 6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.start-text {
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: #64748b;
+  animation: breathe 2.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { opacity: .5; transform: scale(1); }
+  50%      { opacity: 1;  transform: scale(1.05); }
+}
+.start-sub {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #9db4c9;
+  text-align: center;
+}
+
+/* =========================================================
+   3. Layout / pages
+   ========================================================= */
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 20px 90px;
+}
+
+.page { display: none; }
+.page.active { display: block; animation: fadeUp .55s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid rgba(255, 255, 255, .95);
+  border-radius: 24px;
+  padding: 32px 26px;
+  box-shadow: 0 16px 40px rgba(122, 169, 214, .20);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.card.center { text-align: center; }
+
+/* =========================================================
+   4. Typography
+   ========================================================= */
+.photo {
+  display: block;
+  width: 172px;
+  height: 172px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 6px solid #ffffff;
+  box-shadow: 0 12px 28px rgba(122, 169, 214, .38);
+  margin: 0 auto 22px;
+  background: #e6f2ff;
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+  letter-spacing: .3px;
+  margin-bottom: 8px;
+}
+.subtitle {
+  text-align: center;
+  font-size: 15px;
+  color: #94a3b8;
+  margin-bottom: 22px;
+}
+.question {
+  text-align: center;
+  font-size: 17px;
+  color: #64748b;
+  margin-bottom: 18px;
+}
+.para {
+  font-size: 16px;
+  line-height: 1.95;
+  margin-bottom: 18px;
+}
+.sign {
+  text-align: right;
+  font-style: italic;
+  color: #94a3b8;
+  margin-top: 10px;
+}
+
+/* =========================================================
+   5. Options
+   ========================================================= */
+.option {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 14px 18px;
+  font: inherit;
+  font-size: 16px;
+  color: #6b7280;
+  text-align: left;
+  background: rgba(255, 255, 255, .88);
+  border: 2px solid #d9e9f8;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform .2s ease, border-color .2s ease,
+              box-shadow .2s ease, background .2s ease;
+}
+.option:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #a9d0f0;
+  box-shadow: 0 10px 20px rgba(122, 169, 214, .20);
+}
+.option:disabled { cursor: default; opacity: .65; }
+
+.option.selected {
+  border-color: #7aa9d6;
+  background: #eaf4ff;
+  box-shadow: 0 8px 18px rgba(122, 169, 214, .22);
+}
+.option.wrong {
+  border-color: #f4b8b8;
+  background: #fff4f4;
+  animation: shake .45s;
+}
+.option.right {
+  border-color: #a5dcb6;
+  background: #f1fff6;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-8px); }
+  40%      { transform: translateX(8px); }
+  60%      { transform: translateX(-5px); }
+  80%      { transform: translateX(5px); }
+}
+
+.feedback {
+  min-height: 26px;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 15px;
+  transition: color .2s ease;
+}
+.feedback.wrong   { color: #e08a8a; }
+.feedback.correct { color: #7fb894; }
+
+/* ---- surprise block on the weakness page ---- */
+.flaw-result {
+  margin-top: 18px;
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .78);
+  border: 2px dashed #cfe3f5;
+  text-align: center;
+  animation: fadeUp .55s ease both;
+}
+.flaw-result.hide { display: none; }
+
+.flaw-main {
+  font-size: 21px;
+  font-weight: 600;
+  color: #5b7fa6;
+  letter-spacing: .4px;
+}
+.flaw-note {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: #9db4c9;
+  font-style: italic;
+}
+
+/* =========================================================
+   6. Buttons
+   ========================================================= */
+.btn {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 13px 30px;
+  font: inherit;
+  font-size: 16px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #9ec9ee, #7aa9d6);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(122, 169, 214, .35);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.btn:hover  { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(122,169,214,.42); }
+.btn:active { transform: translateY(0); }
+.btn.hide   { display: none; }
+
+/* Next button sits centered under the options */
+.page-next {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* =========================================================
+   7. Video
+   ========================================================= */
+.video-wrap {
+  position: relative;
+  margin-top: 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b1f33;
+  box-shadow: 0 14px 32px rgba(122, 169, 214, .28);
+  aspect-ratio: 16 / 9;
+}
+.video-wrap video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0b1f33;
+}
+
+.video-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 42, 66, .38);
+  cursor: pointer;
+  transition: opacity .3s ease;
+}
+.video-cover.hidden { display: none; }
+
+.play-btn {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+  transition: transform .25s ease;
+}
+.video-cover:hover .play-btn { transform: scale(1.09); }
+.play-btn span {
+  width: 0;
+  height: 0;
+  margin-left: 7px;
+  border-left: 24px solid #7aa9d6;
+  border-top: 15px solid transparent;
+  border-bottom: 15px solid transparent;
+}
+.cover-hint {
+  margin-top: 16px;
+  font-size: 14px;
+  letter-spacing: .6px;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+
+/* =========================================================
+   8. Subtitles
+   ========================================================= */
+.subtitles {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .62);
+  border: 1px dashed #cfe3f5;
+  min-height: 76px;
+  max-height: 330px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+.sub-line {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #6b7280;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.sub-line.show { opacity: 1; transform: translateY(0); }
+.sub-line + .sub-line { margin-top: 9px; }
+
+/* =========================================================
+   9. Mobile
+   ========================================================= */
+@media (max-width: 480px) {
+  .card { padding: 24px 18px; border-radius: 20px; }
+  .title { font-size: 22px; }
+  .photo { width: 140px; height: 140px; }
+  .subtitles { max-height: 260px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== Background music ===== -->
+<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+
+<!-- ===== Start screen ===== -->
+<div id="startScreen">
+  <div class="start-sparkle">✦</div>
+  <p class="start-text">Click anywhere to start</p>
+  <p class="start-sub">(please turn on your sound 🎵)</p>
+</div>
+
+<!-- ===== Main content ===== -->
+<main id="app">
+
+  <!-- ---------- Page 1 : who am I ---------- -->
+  <section class="page active" id="page-1">
+    <div class="card">
+      <img class="photo" src="photo.jpg" alt="A photo of me" />
+      <h1 class="title">Hi, I'm Mmosua</h1>
+      <p class="subtitle">A quick guess before we start</p>
+
+      <p class="question">Which one do you think can best represent me?</p>
+
+      <button class="option" data-value="1">1. Beautiful</button>
+      <button class="option" data-value="2">2. Curious</button>
+      <button class="option" data-value="3">3. Careful</button>
+      <button class="option" data-value="4">4. All of the above</button>
+
+      <p class="feedback" id="feedback"></p>
+
+      <button class="btn page-next hide" id="next1">Next Page →</button>
+    </div>
+  </section>
+
+  <!-- ---------- Page 2 : hobbies (multiple choice) ---------- -->
+  <section class="page" id="page-2">
+    <div class="card">
+      <img class="photo" src="photo.jpg" alt="A photo of me" />
+      <h2 class="title">What are my hobbies?</h2>
+      <p class="subtitle">You can pick more than one 👀</p>
+
+      <p class="question">Which of these do I actually enjoy?</p>
+
+      <button class="option" data-value="1">1. Playing video games</button>
+      <button class="option" data-value="2">2. Listening to music</button>
+      <button class="option" data-value="3">3. Watching TV series</button>
+      <button class="option" data-value="4">4. Taking a walk</button>
+
+      <p class="feedback" id="hobbyFeedback"></p>
+
+      <button class="btn page-next hide" id="next2">Next Page →</button>
+    </div>
+  </section>
+
+  <!-- ---------- Page 3 : weaknesses (trap!) ---------- -->
+  <section class="page" id="page-3">
+    <div class="card">
+      <img class="photo" src="photo.jpg" alt="A photo of me" />
+      <h2 class="title">What are my weaknesses?</h2>
+      <p class="subtitle">Careful — there may be a surprise ✨</p>
+
+      <p class="question">Which one do you think is my biggest weakness?</p>
+
+      <button class="option" data-value="1">1. Being lazy</button>
+      <button class="option" data-value="2">2. Loving sleep too much</button>
+      <button class="option" data-value="3">3. Procrastinating</button>
+      <button class="option" data-value="4">4. Having no patience to teach others</button>
+
+      <p class="feedback" id="flawFeedback"></p>
+
+      <div class="flaw-result hide" id="flawResult">
+        <p class="flaw-main">Mmosua has no weaknesses!</p>
+        <p class="flaw-note">Actually... all of these are.</p>
+      </div>
+
+      <button class="btn page-next hide" id="next3">Next Page →</button>
+    </div>
+  </section>
+
+  <!-- ---------- Page 4 : why a webpage ---------- -->
+  <section class="page" id="page-4">
+    <div class="card">
+      <h2 class="title">Why a webpage?</h2>
+      <p class="para">
+        Just because I am quite curious, I have picked up some special skills —
+        and the birth of this webpage is one of them.
+      </p>
+      <p class="para">
+        It was very late last night and the lights went out at eleven. I was a
+        little slow getting my things packed up, so the video I recorded was
+        quite casual. This webpage today is my way of making up for it!
+      </p>
+      <button class="btn" id="toPage5">Next Page →</button>
+    </div>
+  </section>
+
+  <!-- ---------- Page 5 : video + subtitles ---------- -->
+  <section class="page" id="page-5">
+    <div class="card">
+      <h2 class="title">A short video about me</h2>
+      <p class="subtitle">Click the play button below 👇</p>
+
+      <div class="video-wrap">
+        <video id="introVideo" src="intro-video.mp4"
+               controls preload="metadata" playsinline></video>
+
+        <div class="video-cover" id="videoCover">
+          <div class="play-btn"><span></span></div>
+          <p class="cover-hint">Click to play</p>
+        </div>
+      </div>
+
+      <div class="subtitles" id="subtitleList"></div>
+
+      <button class="btn hide" id="subNextBtn">Next Page →</button>
+    </div>
+  </section>
+
+  <!-- ---------- Page 6 : the end ---------- -->
+  <section class="page" id="page-6">
+    <div class="card center">
+      <h2 class="title">That's all!</h2>
+      <p class="para">
+        Thank you so much for watching, dear teacher. Seeing how hard I have
+        worked, could I please get a little more participation credit?
+        If not, then I will just ask again next time! See you tomorrow.
+      </p>
+      <p class="sign">— Mmosua</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================
+   0. Shortcuts
+   ========================================================= */
+const $  = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+/* =========================================================
+   1. Decoration : floating bubbles
+   ========================================================= */
+(function makeBubbles() {
+  const TOTAL = 16;
+  for (let i = 0; i < TOTAL; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 14 + Math.random() * 66;
+    b.style.width  = size + 'px';
+    b.style.height = size + 'px';
+    b.style.left   = Math.random() * 100 + 'vw';
+    b.style.animationDuration = (16 + Math.random() * 18) + 's';
+    b.style.animationDelay    = (-Math.random() * 24) + 's';
+    document.body.appendChild(b);
+  }
+})();
+
+/* =========================================================
+   2. Page switching
+   ========================================================= */
+const pages = $$('.page');
+
+function goToPage(n) {
+  pages.forEach((p) => p.classList.remove('active'));
+  const target = document.getElementById('page-' + n);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   3. Start screen + background music
+   ========================================================= */
+const startScreen = $('#startScreen');
+const bgm = $('#bgm');
+
+startScreen.addEventListener('click', () => {
+  startScreen.classList.add('hidden');
+  bgm.volume = 0.45;
+  bgm.play().catch(() => { /* autoplay blocked, ignore */ });
+  goToPage(1);
+}, { once: true });
+
+/* =========================================================
+   4. Page 1 : who am I (single choice)
+   ========================================================= */
+const feedback = $('#feedback');
+const options  = $$('#page-1 .option');
+const next1    = $('#next1');
+
+options.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (btn.disabled) return;
+
+    if (btn.dataset.value === '4') {
+      /* ---- correct answer ---- */
+      btn.classList.add('right');
+      feedback.textContent = 'Correct! Curiosity it is — and a little bit of everything else.';
+      feedback.className = 'feedback correct';
+      options.forEach((b) => (b.disabled = true));
+      next1.classList.remove('hide');           /* show the Next button */
+    } else {
+      /* ---- wrong answer ---- */
+      btn.classList.add('wrong');
+      feedback.textContent = 'Not right, think again!';
+      feedback.className = 'feedback wrong';
+      setTimeout(() => btn.classList.remove('wrong'), 650);
+    }
+  });
+});
+
+next1.addEventListener('click', () => goToPage(2));
+
+/* =========================================================
+   5. Page 2 : hobbies (multiple choice → 1, 2, 4)
+   ========================================================= */
+const hobbyOptions  = $$('#page-2 .option');
+const hobbyFeedback = $('#hobbyFeedback');
+const next2         = $('#next2');
+const hobbySelected = new Set();
+let   hobbyDone     = false;
+
+hobbyOptions.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (hobbyDone) return;
+
+    const value = btn.dataset.value;
+
+    /* ---- toggle selection ---- */
+    if (hobbySelected.has(value)) {
+      hobbySelected.delete(value);
+      btn.classList.remove('selected');
+    } else {
+      hobbySelected.add(value);
+      btn.classList.add('selected');
+    }
+
+    /* ---- picked the wrong one (TV series) ---- */
+    if (hobbySelected.has('3')) {
+      hobbyFeedback.textContent = 'Not right, think again!';
+      hobbyFeedback.className = 'feedback wrong';
+      setTimeout(() => {
+        hobbySelected.clear();
+        hobbyOptions.forEach((b) => b.classList.remove('selected'));
+        hobbyFeedback.textContent = '';
+        hobbyFeedback.className = 'feedback';
+      }, 900);
+      return;
+    }
+
+    /* ---- exactly the right three ---- */
+    if (hobbySelected.size === 3 &&
+        hobbySelected.has('1') &&
+        hobbySelected.has('2') &&
+        hobbySelected.has('4')) {
+      hobbyDone = true;
+      hobbyFeedback.textContent =
+        "Correct! I love games, music and taking walks — but I'm not really a TV-series person.";
+      hobbyFeedback.className = 'feedback correct';
+      hobbyOptions.forEach((b) => (b.disabled = true));
+      next2.classList.remove('hide');          /* show the Next button */
+      return;
+    }
+
+    /* ---- still choosing ---- */
+    hobbyFeedback.textContent = '';
+    hobbyFeedback.className = 'feedback';
+  });
+});
+
+next2.addEventListener('click', () => goToPage(3));
+
+/* =========================================================
+   6. Page 3 : weaknesses (trap — every answer is "wrong")
+   ========================================================= */
+const flawOptions  = $$('#page-3 .option');
+const flawFeedback = $('#flawFeedback');
+const flawResult   = $('#flawResult');
+const next3        = $('#next3');
+const clickedFlaws = new Set();
+let   flawDone     = false;
+
+flawOptions.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (flawDone) return;
+
+    /* ---- every option "shakes" like a wrong answer ---- */
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 650);
+
+    flawFeedback.textContent = 'Not right, think again!';
+    flawFeedback.className = 'feedback wrong';
+
+    clickedFlaws.add(btn.dataset.value);
+
+    /* ---- all four clicked → the surprise ---- */
+    if (clickedFlaws.size === 4) {
+      flawDone = true;
+      flawFeedback.textContent = '';
+      flawFeedback.className = 'feedback';
+      flawOptions.forEach((b) => (b.disabled = true));
+      flawResult.classList.remove('hide');
+      next3.classList.remove('hide');
+    }
+  });
+});
+
+next3.addEventListener('click', () => goToPage(4));
+
+/* =========================================================
+   7. Page 4 → Page 5
+   ========================================================= */
+$('#toPage5').addEventListener('click', () => goToPage(5));
+
+/* =========================================================
+   8. Page 5 : video + subtitles
+   ========================================================= */
+const video      = $('#introVideo');
+const cover      = $('#videoCover');
+const subList    = $('#subtitleList');
+const subNextBtn = $('#subNextBtn');
+
+/* ---- Subtitle script (t = start time in seconds) ---- */
+const SUBTITLES = [
+  { t: 0.0,  text: "Good evening, dear English teacher." },
+  { t: 3.5,  text: "I just finished taking a shower, and I'm sorry to text you so late — I hope you're not asleep yet." },
+  { t: 9.5,  text: "This video is a short self-introduction." },
+  { t: 12.5, text: "I have many hair accessories, like headbands, hair ties, and hair clips." },
+  { t: 17.5, text: "I love blue and white, but not red — it's too eye-catching." },
+  { t: 22.0, text: "Here's a little secret: I can write code!" },
+  { t: 25.5, text: "I write a prompt, ask DeepSeek to help me write the code, run it on a website, and the code comes out — like this." },
+  { t: 33.5, text: "I also love hamburgers because they're delicious." },
+  { t: 37.5, text: "That's all." },
+  { t: 39.5, text: "Thanks for watching, and sweet dreams." },
+  { t: 44.0, text: "Good night!" }
+];
+
+/* ---- Build subtitle lines ---- */
+const subEls = SUBTITLES.map(({ text }) => {
+  const p = document.createElement('p');
+  p.className = 'sub-line';
+  p.textContent = text;
+  subList.appendChild(p);
+  return p;
+});
+
+/* ---- Reveal subtitles according to the video's current time ---- */
+function syncSubtitles(time) {
+  let changed = false;
+  SUBTITLES.forEach((s, i) => {
+    if (time >= s.t && !subEls[i].classList.contains('show')) {
+      subEls[i].classList.add('show');
+      changed = true;
+    }
+  });
+  if (changed) subList.scrollTop = subList.scrollHeight;
+}
+
+/* ---- Click the cover to play (music pauses, video starts) ---- */
+cover.addEventListener('click', () => {
+  cover.classList.add('hidden');
+  bgm.pause();
+  video.play().catch(() => {});
+});
+
+/* ---- Music keeps quiet while the video is running ---- */
+video.addEventListener('play', () => bgm.pause());
+
+video.addEventListener('pause', () => {
+  if (!video.ended) bgm.play().catch(() => {});
+});
+
+/* ---- Keep subtitles in sync ---- */
+video.addEventListener('timeupdate', () => syncSubtitles(video.currentTime));
+video.addEventListener('seeked',     () => syncSubtitles(video.currentTime));
+
+/* ---- When the video ends: show everything + the Next button + music back on ---- */
+video.addEventListener('ended', () => {
+  syncSubtitles(Infinity);
+  subNextBtn.classList.remove('hide');
+  bgm.play().catch(() => {});
+});
+
+/* ---- Page 5 → Page 6 ---- */
+subNextBtn.addEventListener('click', () => goToPage(6));
+</script>
+</body>
+</html>
